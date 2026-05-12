@@ -1,0 +1,422 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>反向提示词 · UI 静态演示</title>
+<style>
+  :root{--brand:#8b5cf6;--brand2:#7c3aed;}
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0;min-height:100%;font-family:ui-sans-serif,system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;color:#e2e8f0;background:linear-gradient(135deg,#020617,#2e1065 45%,#020617);}
+  ::selection{background:rgba(139,92,246,.4);color:#fff}
+  a{color:inherit}
+  .wrap{max-width:1100px;margin:0 auto;padding:56px 24px}
+  header{text-align:center;margin-bottom:40px}
+  .pill{display:inline-flex;align-items:center;gap:6px;border:1px solid rgba(255,255,255,.1);background:rgba(255,255,255,.05);border-radius:999px;padding:4px 12px;font-size:12px;color:#cbd5e1;margin-bottom:12px}
+  .pill svg{color:var(--brand)}
+  h1{font-size:44px;margin:0 0 12px;font-weight:800;letter-spacing:-.02em;background:linear-gradient(90deg,#fff,#d8b4fe,#8b5cf6);-webkit-background-clip:text;background-clip:text;color:transparent}
+  .sub{color:#94a3b8;font-size:15px;max-width:640px;margin:0 auto}
+  .grid{display:grid;gap:24px;grid-template-columns:1.05fr 1fr}
+  @media (max-width:900px){.grid{grid-template-columns:1fr}h1{font-size:34px}}
+  .card{border:1px solid rgba(255,255,255,.1);background:rgba(255,255,255,.05);backdrop-filter:blur(4px);border-radius:16px;box-shadow:0 20px 40px -20px rgba(0,0,0,.5);padding:20px}
+  .card h2{font-size:14px;font-weight:600;color:#e2e8f0;margin:0 0 12px}
+  .label{display:block;font-size:11px;font-weight:500;text-transform:uppercase;letter-spacing:.08em;color:#94a3b8;margin-bottom:8px}
+  .input{width:100%;border:1px solid rgba(255,255,255,.1);background:rgba(15,23,42,.6);border-radius:10px;padding:10px 12px;color:#f1f5f9;font-size:14px;outline:none;transition:.15s;font-family:ui-monospace,SFMono-Regular,Menlo,monospace}
+  .input:focus{border-color:rgba(139,92,246,.6);background:#0f172a;box-shadow:0 0 0 3px rgba(139,92,246,.3)}
+  select.input{cursor:pointer;appearance:none;padding-left:32px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%2394a3b8' stroke-width='2'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 10px center}
+  /* drop zone */
+  .drop{border:2px dashed rgba(255,255,255,.1);background:rgba(15,23,42,.4);border-radius:12px;padding:40px;text-align:center;cursor:pointer;transition:.2s}
+  .drop:hover{border-color:rgba(255,255,255,.25);background:rgba(15,23,42,.6)}
+  .drop .ico{width:48px;height:48px;border-radius:999px;background:rgba(124,58,237,.2);color:var(--brand);display:inline-flex;align-items:center;justify-content:center;margin-bottom:12px}
+  .drop .t1{color:#e2e8f0;font-weight:500;font-size:14px}
+  .drop .t2{color:#64748b;font-size:12px;margin-top:4px}
+  /* preview */
+  .preview{border:1px solid rgba(255,255,255,.1);background:rgba(0,0,0,.4);border-radius:12px;overflow:hidden}
+  .preview img{display:block;width:100%;max-height:260px;object-fit:contain;background:#000}
+  .file-meta{display:flex;align-items:center;gap:10px;font-size:12px;color:#94a3b8;margin-top:10px}
+  .file-meta .name{color:#cbd5e1;font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .file-meta .size{margin-left:auto}
+  /* key panel */
+  .keybar{display:flex;align-items:center;gap:12px;width:100%;padding:14px 20px;background:transparent;border:0;color:inherit;cursor:pointer;text-align:left}
+  .keybar:hover{background:rgba(255,255,255,.05)}
+  .keybar .key-ico{color:var(--brand)}
+  .keybar .k1{font-size:14px;font-weight:600;color:#e2e8f0}
+  .keybar .k2{font-size:12px;color:#64748b}
+  .keypanel-open{border-top:1px solid rgba(255,255,255,.1);padding:20px}
+  .keypanel-open .row{margin-bottom:14px}
+  .keypanel-open .row:last-child{margin-bottom:0}
+  .keypanel-open label{font-size:12px;font-weight:500;color:#cbd5e1;display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
+  /* tabs */
+  .tabs{display:inline-flex;border:1px solid rgba(255,255,255,.1);background:rgba(15,23,42,.6);border-radius:10px;padding:4px;flex-wrap:wrap;gap:2px}
+  .tab{padding:6px 12px;border-radius:8px;font-size:12px;font-weight:500;color:#94a3b8;cursor:pointer;transition:.15s;border:0;background:transparent}
+  .tab:hover{color:#e2e8f0}
+  .tab.active{background:rgba(124,58,237,.8);color:#fff;box-shadow:0 2px 6px rgba(0,0,0,.2)}
+  /* button */
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border-radius:12px;padding:14px 20px;width:100%;font-size:15px;font-weight:500;color:#fff;background:linear-gradient(90deg,#7c3aed,#8b5cf6);box-shadow:0 10px 20px -6px rgba(124,58,237,.4);cursor:pointer;border:0;transition:.15s}
+  .btn:hover{filter:brightness(1.1)}
+  .btn:disabled{opacity:.5;cursor:not-allowed;box-shadow:none;filter:grayscale(.3)}
+  .btn-ghost{display:inline-flex;align-items:center;gap:6px;border:1px solid rgba(255,255,255,.1);background:rgba(255,255,255,.05);border-radius:8px;padding:6px 10px;font-size:12px;font-weight:500;color:#e2e8f0;cursor:pointer;transition:.15s}
+  .btn-ghost:hover{background:rgba(255,255,255,.1)}
+  /* warn */
+  .warn{display:flex;align-items:flex-start;gap:8px;border:1px solid rgba(245,158,11,.3);background:rgba(245,158,11,.1);border-radius:10px;padding:10px 14px;font-size:12px;color:#fcd34d;margin-top:14px}
+  .warn svg{flex-shrink:0;margin-top:2px}
+  /* result */
+  textarea.input{resize:vertical;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;line-height:1.6}
+  .result-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+  .result-foot{display:flex;justify-content:space-between;font-size:11px;color:#64748b;margin-top:10px}
+  .result-foot .v{color:#94a3b8}
+  footer{text-align:center;color:#475569;font-size:11px;margin-top:48px}
+
+  /* stage badge */
+  .stage-panel{margin-top:10px;padding:10px 14px;border:1px dashed rgba(139,92,246,.4);border-radius:10px;font-size:12px;color:#cbd5e1;background:rgba(139,92,246,.06);display:flex;align-items:center;gap:8px}
+  .spinner{width:14px;height:14px;border:2px solid rgba(255,255,255,.2);border-top-color:#fff;border-radius:999px;animation:spin 1s linear infinite;display:inline-block}
+  @keyframes spin{to{transform:rotate(360deg)}}
+
+  .demobar{background:rgba(16,185,129,.1);border:1px solid rgba(16,185,129,.35);color:#6ee7b7;font-size:12px;padding:10px 14px;border-radius:10px;margin-bottom:24px;text-align:center}
+
+  .stack{display:flex;flex-direction:column;gap:16px}
+  .stack-tight{display:flex;flex-direction:column;gap:10px}
+
+  .tip{font-size:11px;color:#475569;margin-top:6px;text-align:center}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="demobar">🔮 这是 UI 静态演示（不调用真实模型）— 用于预览页面效果。真实版本要本地 <code>npm run dev</code></div>
+
+  <header>
+    <span class="pill">
+      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3l2 6 6 .5-4.5 4 1.5 6-5-3-5 3 1.5-6L4 9.5 10 9z"/></svg>
+      Vision → Prompt
+    </span>
+    <h1>反向提示词 Prompt Reverse</h1>
+    <p class="sub">上传图片或视频，使用多家视觉大模型反向生成高质量提示词，支持多种提示词风格与输出语言。</p>
+  </header>
+
+  <div class="grid">
+    <!-- 左栏 -->
+    <div class="stack">
+      <!-- 上传 -->
+      <div class="card">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px">
+          <h2 style="margin:0">上传媒体</h2>
+          <button class="btn-ghost" id="removeBtn" style="display:none">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+            移除
+          </button>
+        </div>
+
+        <div class="drop" id="drop">
+          <div class="ico">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+          </div>
+          <div class="t1">点击或拖拽上传图片 / 视频</div>
+          <div class="t2">支持 JPG / PNG / WebP / MP4 / WebM 等</div>
+        </div>
+
+        <div id="previewWrap" style="display:none">
+          <div class="preview"><img id="previewImg" alt="预览"/></div>
+          <div class="file-meta">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#8b5cf6" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+            <span class="name" id="fileName">未命名</span>
+            <span class="size" id="fileSize">-</span>
+          </div>
+        </div>
+        <input type="file" id="fileInput" accept="image/*,video/*" style="display:none"/>
+      </div>
+
+      <!-- Key 面板（展开示意） -->
+      <div class="card" style="padding:0;overflow:hidden">
+        <button class="keybar" id="keyToggle">
+          <svg class="key-ico" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 2l-2 2m-7.61 7.61a5.5 5.5 0 1 1-7.778 7.778 5.5 5.5 0 0 1 7.777-7.777zm0 0L15.5 7.5m0 0l3 3L22 7l-3-3m-3.5 3.5L19 4"/></svg>
+          <div style="flex:1">
+            <div class="k1">API Keys</div>
+            <div class="k2">尚未配置任何 Key</div>
+          </div>
+          <svg id="keyChevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#94a3b8" stroke-width="2" style="transition:.2s"><polyline points="6 9 12 15 18 9"/></svg>
+        </button>
+        <div id="keyPanel" class="keypanel-open" style="display:none">
+          <div class="row">
+            <label>OpenAI <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#64748b" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8S1 12 1 12z"/><circle cx="12" cy="12" r="3"/></svg></label>
+            <input class="input" type="password" placeholder="API Key" value="sk-xxxxxxxxxxxxxxxxxxx"/>
+            <input class="input" style="margin-top:6px;font-size:12px" placeholder="自定义 Base URL（可选）"/>
+          </div>
+          <div class="row">
+            <label>Anthropic</label>
+            <input class="input" type="password" placeholder="API Key"/>
+            <input class="input" style="margin-top:6px;font-size:12px" placeholder="自定义 Base URL（可选）"/>
+          </div>
+          <div class="row">
+            <label>Google Gemini</label>
+            <input class="input" type="password" placeholder="API Key"/>
+            <input class="input" style="margin-top:6px;font-size:12px" placeholder="自定义 Base URL（可选）"/>
+          </div>
+          <div class="row">
+            <label>阿里通义</label>
+            <input class="input" type="password" placeholder="API Key"/>
+            <input class="input" style="margin-top:6px;font-size:12px" placeholder="自定义 Base URL（可选）"/>
+          </div>
+          <p style="font-size:11px;color:#64748b;line-height:1.6;margin:10px 0 0">Key 仅保存在本地 localStorage，不上传服务器。</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- 右栏 -->
+    <div class="stack">
+      <!-- 模型 + 选项 -->
+      <div class="card stack-tight" style="gap:18px">
+        <div>
+          <span class="label">视觉模型</span>
+          <div style="position:relative">
+            <svg style="position:absolute;left:10px;top:50%;transform:translateY(-50%);color:#8b5cf6" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3l2 6 6 .5-4.5 4 1.5 6-5-3-5 3 1.5-6L4 9.5 10 9z"/></svg>
+            <select class="input" id="modelSelect">
+              <optgroup label="OpenAI">
+                <option value="gpt-4o">GPT-4o</option>
+                <option value="gpt-4o-mini">GPT-4o mini</option>
+              </optgroup>
+              <optgroup label="Anthropic">
+                <option value="claude-3-5-sonnet-latest">Claude 3.5 Sonnet</option>
+                <option value="claude-3-5-haiku-latest">Claude 3.5 Haiku</option>
+              </optgroup>
+              <optgroup label="Google Gemini">
+                <option value="gemini-1.5-pro">Gemini 1.5 Pro</option>
+                <option value="gemini-1.5-flash">Gemini 1.5 Flash</option>
+              </optgroup>
+              <optgroup label="阿里通义">
+                <option value="qwen-vl-max">通义千问 VL-Max</option>
+                <option value="qwen-vl-plus">通义千问 VL-Plus</option>
+              </optgroup>
+            </select>
+          </div>
+          <p id="modelDesc" style="font-size:12px;color:#64748b;margin:6px 0 0">OpenAI 旗舰视觉模型，综合效果最佳</p>
+          <div id="videoWarn" class="warn" style="display:none">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+            <span>该模型不支持原生视频，将抽取关键帧进行分析。</span>
+          </div>
+        </div>
+
+        <div>
+          <span class="label">输出语言</span>
+          <div class="tabs">
+            <button class="tab active" data-lang="zh">中文</button>
+            <button class="tab" data-lang="en">English</button>
+          </div>
+        </div>
+
+        <div>
+          <span class="label">提示词风格</span>
+          <div class="tabs">
+            <button class="tab active" data-style="natural">自然语言</button>
+            <button class="tab" data-style="sd">Stable Diffusion</button>
+            <button class="tab" data-style="midjourney">Midjourney</button>
+            <button class="tab" data-style="flux">Flux</button>
+          </div>
+        </div>
+
+        <div id="frameRow" style="display:none">
+          <span class="label">视频帧数</span>
+          <div class="tabs">
+            <button class="tab" data-frames="4">4</button>
+            <button class="tab active" data-frames="6">6</button>
+            <button class="tab" data-frames="8">8</button>
+          </div>
+          <p style="font-size:11px;color:#64748b;margin:6px 0 0">均匀抽取 <span id="frameHint">6</span> 帧进行分析</p>
+        </div>
+
+        <div>
+          <button class="btn" id="generateBtn" disabled>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 4V2m0 14v-2M8 9h2M20 9h2M17.8 11.8l1.4 1.4M17.8 6.2l1.4-1.4M3 21l9-9M12.2 6.2l-1.4-1.4"/></svg>
+            生成提示词
+          </button>
+          <p class="tip" id="tip">请先上传图片或视频</p>
+          <div id="stagePanel" class="stage-panel" style="display:none">
+            <span class="spinner"></span>
+            <span id="stageText">调用 GPT-4o 模型...</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- 结果 -->
+      <div class="card">
+        <div class="result-head">
+          <h2 style="margin:0">反向提示词</h2>
+          <div style="display:flex;gap:8px">
+            <button class="btn-ghost" id="copyBtn">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg>
+              复制
+            </button>
+            <button class="btn-ghost">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
+              重新生成
+            </button>
+          </div>
+        </div>
+        <textarea id="resultArea" class="input" rows="12" readonly placeholder="生成的提示词将显示在这里..."></textarea>
+        <div class="result-foot">
+          <span>模型：<span class="v" id="resultModel">—</span></span>
+          <span>耗时：<span class="v" id="resultElapsed">—</span></span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div style="text-align:center;margin-top:36px">
+    <button class="btn-ghost" id="demoRun" style="padding:10px 20px;font-size:13px">
+      ▶ 模拟一次"生成"流程
+    </button>
+    <p style="color:#475569;font-size:11px;margin-top:10px">（点上面按钮可看到 loading 阶段 + 结果填充动画）</p>
+  </div>
+
+  <footer>Key 仅存在浏览器本地 · 不会上传到 Prompt Reverse 服务端</footer>
+</div>
+
+<script>
+const $ = (id) => document.getElementById(id);
+
+// 模型描述
+const modelDescMap = {
+  "gpt-4o": {d:"OpenAI 旗舰视觉模型，综合效果最佳", v:false},
+  "gpt-4o-mini": {d:"OpenAI 轻量视觉模型，性价比高", v:false},
+  "claude-3-5-sonnet-latest": {d:"Anthropic 视觉旗舰，细节描述强", v:false},
+  "claude-3-5-haiku-latest": {d:"Anthropic 轻量视觉模型", v:false},
+  "gemini-1.5-pro": {d:"Google 旗舰，原生支持整段视频", v:true},
+  "gemini-1.5-flash": {d:"Google 轻量，原生支持视频", v:true},
+  "qwen-vl-max": {d:"阿里多模态旗舰，中文友好", v:false},
+  "qwen-vl-plus": {d:"阿里多模态轻量版", v:false},
+};
+let currentKind = null; // image | video | null
+let currentStyle = "natural";
+let currentLang = "zh";
+
+$("modelSelect").addEventListener("change", e => {
+  const info = modelDescMap[e.target.value];
+  $("modelDesc").textContent = info.d;
+  $("videoWarn").style.display = (currentKind === "video" && !info.v) ? "flex" : "none";
+});
+
+// Key 面板
+$("keyToggle").addEventListener("click", () => {
+  const p = $("keyPanel");
+  const open = p.style.display !== "none";
+  p.style.display = open ? "none" : "block";
+  $("keyChevron").style.transform = open ? "rotate(0deg)" : "rotate(180deg)";
+});
+
+// 上传
+function fileLabel(file){
+  const size = file.size < 1024*1024 ? (file.size/1024).toFixed(1)+" KB" : (file.size/1024/1024).toFixed(2)+" MB";
+  return {name:file.name, size};
+}
+function setFile(file){
+  if (!file) {
+    currentKind = null;
+    $("previewWrap").style.display = "none";
+    $("drop").style.display = "block";
+    $("removeBtn").style.display = "none";
+    $("frameRow").style.display = "none";
+    $("videoWarn").style.display = "none";
+    $("tip").textContent = "请先上传图片或视频";
+    $("generateBtn").disabled = true;
+    return;
+  }
+  const isImg = file.type.startsWith("image/");
+  const isVid = file.type.startsWith("video/");
+  if (!isImg && !isVid) return;
+  currentKind = isImg ? "image" : "video";
+
+  const url = URL.createObjectURL(file);
+  const img = $("previewImg");
+  if (isImg){ img.src = url; img.style.display="block"; }
+  else { img.style.display="none"; /* 简化：视频不预览 */ }
+  const meta = fileLabel(file);
+  $("fileName").textContent = meta.name;
+  $("fileSize").textContent = meta.size;
+  $("previewWrap").style.display = "block";
+  $("drop").style.display = "none";
+  $("removeBtn").style.display = "inline-flex";
+  $("frameRow").style.display = isVid ? "block" : "none";
+  // 视频不兼容提示
+  const info = modelDescMap[$("modelSelect").value];
+  $("videoWarn").style.display = (currentKind === "video" && !info.v) ? "flex" : "none";
+  $("tip").textContent = "可以点 [生成提示词] 开始";
+  $("generateBtn").disabled = false;
+}
+$("drop").addEventListener("click", () => $("fileInput").click());
+$("drop").addEventListener("dragover", e => {e.preventDefault(); $("drop").style.borderColor = "#8b5cf6";});
+$("drop").addEventListener("dragleave", () => $("drop").style.borderColor = "");
+$("drop").addEventListener("drop", e => {
+  e.preventDefault();
+  $("drop").style.borderColor = "";
+  setFile(e.dataTransfer.files[0]);
+});
+$("fileInput").addEventListener("change", e => setFile(e.target.files[0]));
+$("removeBtn").addEventListener("click", () => { setFile(null); $("fileInput").value=""; });
+
+// Tabs
+document.querySelectorAll(".tab").forEach(btn => {
+  btn.addEventListener("click", () => {
+    const parent = btn.parentElement;
+    parent.querySelectorAll(".tab").forEach(b => b.classList.remove("active"));
+    btn.classList.add("active");
+    if (btn.dataset.lang) currentLang = btn.dataset.lang;
+    if (btn.dataset.style) currentStyle = btn.dataset.style;
+    if (btn.dataset.frames) $("frameHint").textContent = btn.dataset.frames;
+  });
+});
+
+// 复制
+$("copyBtn").addEventListener("click", async () => {
+  const v = $("resultArea").value;
+  if (!v) return;
+  try { await navigator.clipboard.writeText(v); $("copyBtn").textContent = "✓ 已复制"; setTimeout(()=> $("copyBtn").innerHTML = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg> 复制', 2000); } catch(e){}
+});
+
+// 模拟生成
+const fakeResults = {
+  natural: `一只毛色蓬松的橘色英短猫咪正蜷缩在木质窗台上，注视着窗外雨滴缓缓滑落的玻璃。室内光线柔和，透过薄纱窗帘形成漫反射的暖色调光晕，背景是虚化的北欧风格客厅。镜头采用 35mm 焦段近距离俯拍，景深浅，f/1.8 光圈，画面氛围静谧、治愈，具有电影感胶片颗粒。`,
+  sd: `masterpiece, best quality, 8k, highly detailed, (fluffy orange british shorthair cat:1.2), curled up on wooden windowsill, looking at raindrops on glass, warm indoor lighting, sheer curtains, bokeh background, scandinavian living room, cinematic, 35mm lens, f/1.8, shallow depth of field, film grain, cozy atmosphere, soft light, rainy day`,
+  midjourney: `A fluffy orange british shorthair cat curled on a wooden windowsill, gazing at raindrops sliding down the glass, soft warm indoor light filtering through sheer curtains, blurred scandinavian interior in the background, shot on 35mm f/1.8, shallow depth of field, cinematic grain, cozy and tranquil mood --ar 3:2 --style raw --v 6`,
+  flux: `A plush orange british shorthair cat gently curled on an aged wooden windowsill, its amber eyes fixed on raindrops tracing paths down the glass. Warm golden afternoon light diffuses through gauzy white curtains, casting soft shadows across the cat's fur. The scandinavian living room dissolves into a dreamy bokeh of muted greens and greys. Captured at 35mm, f/1.8, with the tactile feel of fine film grain.`
+};
+
+$("generateBtn").addEventListener("click", runDemo);
+$("demoRun").addEventListener("click", runDemo);
+
+function runDemo(){
+  const modelId = $("modelSelect").value;
+  const modelName = $("modelSelect").options[$("modelSelect").selectedIndex].text;
+  $("generateBtn").disabled = true;
+  $("stagePanel").style.display = "flex";
+
+  const stages = currentKind === "video"
+    ? [["抽取视频关键帧 (6)...", 700], [`调用 ${modelName} 模型...`, 1500]]
+    : [["准备图像...", 400], [`调用 ${modelName} 模型...`, 1200]];
+
+  let i = 0;
+  function step(){
+    if (i >= stages.length){
+      $("stagePanel").style.display = "none";
+      $("generateBtn").disabled = !currentKind;
+      const text = fakeResults[currentStyle] || fakeResults.natural;
+      // 打字效果
+      let idx = 0;
+      $("resultArea").value = "";
+      const typer = setInterval(() => {
+        idx += 4;
+        $("resultArea").value = text.slice(0, idx);
+        if (idx >= text.length) clearInterval(typer);
+      }, 15);
+      $("resultModel").textContent = modelId;
+      $("resultElapsed").textContent = (1.4 + Math.random()*0.8).toFixed(2) + "s";
+      return;
+    }
+    $("stageText").textContent = stages[i][0];
+    setTimeout(() => { i++; step(); }, stages[i][1]);
+  }
+  // 初始：如果用户没上传，就给个假图，走 image 流程
+  if (!currentKind) currentKind = "image";
+  step();
+}
+</script>
+</body>
+</html>
